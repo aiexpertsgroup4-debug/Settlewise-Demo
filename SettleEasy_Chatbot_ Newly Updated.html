@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SettleEasy — Ontario Benefit Navigator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --teal: #0B6E5E;
+    --teal-mid: #1A9E87;
+    --teal-lt: #E6F4F1;
+    --dark: #0D1F1C;
+    --gray: #4A5E5A;
+    --border: #D0E4E0;
+    --bg: #F4F8F7;
+    --white: #FFFFFF;
+    --amber: #C97D20;
+    --amber-lt: #FEF5E7;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 24px 16px;
+  }
+
+  /* ── SHELL ── */
+  .shell {
+    width: 100%;
+    max-width: 560px;
+    background: var(--white);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 48px);
+    max-height: 780px;
+    box-shadow: 0 4px 40px rgba(11,110,94,0.08);
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--dark);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .logo-mark {
+    width: 40px; height: 40px;
+    background: var(--teal);
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-mark svg { width: 22px; height: 22px; }
+  .brand-name {
+    font-family: 'Fraunces', serif;
+    font-size: 18px; font-weight: 400;
+    color: var(--white);
+    letter-spacing: -0.3px;
+  }
+  .brand-sub { font-size: 11px; color: #6ABFAD; margin-top: 2px; }
+  .status-dot {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; color: #6ABFAD;
+  }
+  .dot { width: 7px; height: 7px; background: #4ADE80; border-radius: 50%; }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    padding: 10px 20px 0;
+    flex-shrink: 0;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+  }
+  .progress-lbl {
+    font-size: 11px; color: var(--gray);
+    margin-bottom: 6px;
+    display: flex; justify-content: space-between;
+  }
+  .progress-track {
+    height: 3px; background: var(--border);
+    border-radius: 2px; overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .progress-fill {
+    height: 100%; background: var(--teal);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* ── MESSAGES ── */
+  .msgs {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scroll-behavior: smooth;
+  }
+  .msgs::-webkit-scrollbar { width: 4px; }
+  .msgs::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .msg { display: flex; gap: 10px; animation: fadeUp 0.25s ease both; }
+  .msg.bot { align-items: flex-start; }
+  .msg.user { flex-direction: row-reverse; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .av {
+    width: 30px; height: 30px;
+    background: var(--teal);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .av svg { width: 15px; height: 15px; }
+
+  .bubble {
+    max-width: 78%;
+    padding: 11px 14px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    word-break: break-word;
+    white-space: pre-line;
+  }
+  .bubble.bot {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top-left-radius: 4px;
+    color: var(--dark);
+  }
+  .bubble.user {
+    background: var(--teal);
+    color: var(--white);
+    border-bottom-right-radius: 4px;
+  }
+
+  /* ── TYPING ── */
+  .typing { display: flex; align-items: center; gap: 5px; padding: 12px 14px; }
+  .typing span {
+    width: 7px; height: 7px;
+    background: var(--border);
+    border-radius: 50%;
+    animation: bounce 1.2s ease infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-5px); }
+  }
+
+  /* ── OPTIONS ── */
+  .opts {
+    display: flex; flex-direction: column; gap: 7px;
+    margin-left: 40px;
+    max-width: 80%;
+  }
+  .opt {
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--dark);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+    animation: fadeUp 0.3s ease both;
+  }
+  .opt:hover { border-color: var(--teal); background: var(--teal-lt); color: var(--teal); }
+
+  /* ── RESULT CARDS ── */
+  .results-wrap { max-width: 88%; margin-left: 40px; }
+
+  .benefit-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--teal);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 9px;
+  }
+  .benefit-top {
+    display: flex; justify-content: space-between;
+    align-items: flex-start; gap: 8px;
+    margin-bottom: 7px;
+  }
+  .benefit-name { font-size: 13px; font-weight: 500; color: var(--dark); line-height: 1.3; }
+  .benefit-val {
+    font-size: 11px; font-weight: 500;
+    color: var(--teal);
+    background: var(--teal-lt);
+    padding: 3px 9px;
+    border-radius: 100px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .benefit-desc { font-size: 12.5px; color: var(--gray); line-height: 1.6; margin-bottom: 9px; }
+  .benefit-steps { border-top: 1px solid var(--border); padding-top: 9px; }
+  .step-item { display: flex; gap: 8px; font-size: 12px; color: var(--dark); line-height: 1.5; margin-bottom: 5px; }
+  .step-num {
+    width: 16px; height: 16px;
+    background: var(--teal); color: var(--white);
+    border-radius: 50%;
+    font-size: 9px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+
+  .warn-card {
+    background: var(--amber-lt);
+    border: 1px solid #F0C882;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 9px;
+    font-size: 12.5px;
+    color: #7A5010;
+    line-height: 1.6;
+  }
+  .warn-title { font-weight: 600; color: var(--amber); margin-bottom: 3px; font-size: 12.5px; }
+
+  .action-plan {
+    background: var(--dark);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 9px;
+  }
+  .ap-title { font-family: 'Fraunces', serif; font-size: 16px; color: var(--white); margin-bottom: 3px; }
+  .ap-sub { font-size: 11px; color: #6ABFAD; margin-bottom: 11px; }
+  .ap-item {
+    display: flex; gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    font-size: 12px; color: #B8D4CF; line-height: 1.5;
+  }
+  .ap-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .ap-num {
+    width: 20px; height: 20px;
+    background: var(--teal-mid); color: var(--white);
+    border-radius: 50%;
+    font-size: 10px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .disclaimer {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 11px;
+    color: var(--gray);
+    line-height: 1.6;
+    margin-bottom: 9px;
+  }
+
+  .restart-btn {
+    width: 100%;
+    padding: 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    background: var(--white);
+    color: var(--gray);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+    margin-top: 2px;
+  }
+  .restart-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+  /* ── INPUT BAR ── */
+  .bar {
+    padding: 12px 16px;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .input-row { display: flex; gap: 8px; align-items: center; }
+  .chat-input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    color: var(--dark);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .chat-input:focus { border-color: var(--teal); background: var(--white); }
+  .chat-input::placeholder { color: #A8BFBB; }
+  .chat-input:disabled { opacity: 0.5; cursor: not-allowed; }
+  .send-btn {
+    width: 38px; height: 38px;
+    background: var(--teal);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+  .send-btn:hover { background: var(--teal-mid); }
+  .send-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .send-btn svg { width: 16px; height: 16px; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-name">SettleEasy</div>
+      <div class="brand-sub">Ontario &middot; Permanent Residents &middot; English</div>
+    </div>
+    <div class="status-dot"><div class="dot"></div> Online</div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-lbl">
+      <span id="progressLbl">Getting started</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div class="msgs" id="msgs"></div>
+
+  <!-- Input bar -->
+  <div class="bar">
+    <div class="input-row">
+      <input class="chat-input" id="chatInput" placeholder="Choose an option above..." disabled/>
+      <button class="send-btn" id="sendBtn" disabled onclick="handleSend()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"/>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────
+let qIdx = 0;
+let answers = {};
+let inputEnabled = false;
+let isTyping = false;
+let conversationDone = false;
+
+const TOTAL_Q = 7;
+
+// ── QUESTIONS ─────────────────────────────────────────────────────
+const QUESTIONS = [
+  {
+    id: "pr_confirm",
+    bot: "Hello! I'm SettleEasy — your personal guide to Canadian government benefits.\n\nI help permanent residents in Ontario discover what they're entitled to, in plain language, in minutes.\n\nAre you a permanent resident of Canada?",
+    opts: [
+      { label: "Yes, I have my PR card", value: "yes" },
+      { label: "I have applied and am waiting for my PR", value: "pending" },
+      { label: "No, I have a different immigration status", value: "no" },
+    ]
+  },
+  {
+    id: "time_in_canada",
+    bot: "Welcome! How long have you been a permanent resident of Canada?",
+    opts: [
+      { label: "Less than 1 year", value: "under1" },
+      { label: "1 to 3 years", value: "1to3" },
+      { label: "More than 3 years", value: "over3" },
+    ]
+  },
+  {
+    id: "employment",
+    bot: "Thanks. What is your current employment situation?",
+    opts: [
+      { label: "Employed full-time", value: "fulltime" },
+      { label: "Employed part-time", value: "parttime" },
+      { label: "Self-employed", value: "selfemployed" },
+      { label: "Not currently employed", value: "unemployed" },
+    ]
+  },
+  {
+    id: "income",
+    bot: "What is your approximate household income per year?\n\nThis helps me estimate benefit amounts — I don't store this information.",
+    opts: [
+      { label: "Under $20,000", value: "under20" },
+      { label: "$20,000 to $40,000", value: "20to40" },
+      { label: "$40,000 to $60,000", value: "40to60" },
+      { label: "$60,000 to $80,000", value: "60to80" },
+      { label: "Over $80,000", value: "over80" },
+    ]
+  },
+  {
+    id: "children",
+    bot: "Do you have any children under 18 living with you?",
+    opts: [
+      { label: "No children", value: "none" },
+      { label: "Yes — at least one child under 6", value: "under6" },
+      { label: "Yes — children aged 6 to 17", value: "6to17" },
+      { label: "Yes — children of mixed ages (some under 6)", value: "mixed" },
+    ]
+  },
+  {
+    id: "taxes",
+    bot: "Have you filed a Canadian income tax return?\n\nThis matters — most benefits require a filed return to activate.",
+    opts: [
+      { label: "Yes, I have filed", value: "yes" },
+      { label: "No, I have not filed yet", value: "no" },
+      { label: "Not sure if I need to", value: "unsure" },
+    ]
+  },
+  {
+    id: "dental",
+    bot: "Last question! Does anyone in your household have private dental insurance — through an employer, school, or personal plan?",
+    opts: [
+      { label: "Yes, we have private dental coverage", value: "yes" },
+      { label: "No private dental coverage", value: "no" },
+      { label: "Not sure", value: "unsure" },
+    ]
+  },
+];
+
+const LABELS = {
+  pr_confirm:      { yes:"Yes, PR card holder", pending:"PR application pending", no:"Different immigration status" },
+  time_in_canada:  { under1:"Less than 1 year", "1to3":"1 to 3 years", over3:"More than 3 years" },
+  employment:      { fulltime:"Employed full-time", parttime:"Employed part-time", selfemployed:"Self-employed", unemployed:"Not currently employed" },
+  income:          { under20:"Under $20,000", "20to40":"$20,000–$40,000", "40to60":"$40,000–$60,000", "60to80":"$60,000–$80,000", over80:"Over $80,000" },
+  children:        { none:"No children", under6:"Child under 6", "6to17":"Children 6–17", mixed:"Mixed ages" },
+  taxes:           { yes:"Taxes filed", no:"Not yet filed", unsure:"Not sure" },
+  dental:          { yes:"Has private dental", no:"No private dental", unsure:"Not sure" },
+};
+
+// ── DOM HELPERS ───────────────────────────────────────────────────
+const msgsEl   = document.getElementById("msgs");
+const inputEl  = document.getElementById("chatInput");
+const sendBtn  = document.getElementById("sendBtn");
+const progFill = document.getElementById("progressFill");
+const progLbl  = document.getElementById("progressLbl");
+const progPct  = document.getElementById("progressPct");
+const progWrap = document.getElementById("progressWrap");
+
+function scrollBottom() {
+  setTimeout(() => msgsEl.scrollTop = msgsEl.scrollHeight, 80);
+}
+
+function setProgress(step) {
+  const pct = Math.round((step / TOTAL_Q) * 100);
+  progFill.style.width = pct + "%";
+  progPct.textContent = pct + "%";
+  progLbl.textContent = step < TOTAL_Q ? "Step " + Math.min(step+1, TOTAL_Q) + " of " + TOTAL_Q : "Profile complete";
+}
+
+function avatarHTML() {
+  return `<div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>`;
+}
+
+function addBotBubble(text) {
+  const div = document.createElement("div");
+  div.className = "msg bot";
+  div.innerHTML = `${avatarHTML()}<div class="bubble bot">${linkify(text.replace(/\n/g,"<br>"))}</div>`;
+  msgsEl.appendChild(div);
+  scrollBottom();
+}
+
+function addUserBubble(text) {
+  const div = document.createElement("div");
+  div.className = "msg user";
+  div.innerHTML = `<div class="bubble user">${text}</div>`;
+  msgsEl.appendChild(div);
+  scrollBottom();
+}
+
+function showTyping() {
+  const div = document.createElement("div");
+  div.className = "msg bot";
+  div.id = "typing-indicator";
+  div.innerHTML = `${avatarHTML()}<div class="bubble bot typing"><span></span><span></span><span></span></div>`;
+  msgsEl.appendChild(div);
+  scrollBottom();
+  return div;
+}
+
+function removeTyping() {
+  const el = document.getElementById("typing-indicator");
+  if (el) el.remove();
+}
+
+function showOptions(opts) {
+  removeOptions();
+  const wrap = document.createElement("div");
+  wrap.className = "opts";
+  wrap.id = "options-wrap";
+  opts.forEach((o, i) => {
+    const btn = document.createElement("button");
+    btn.className = "opt";
+    btn.style.animationDelay = (i * 60) + "ms";
+    btn.textContent = o.label;
+    btn.onclick = () => handleOption(o);
+    wrap.appendChild(btn);
+  });
+  msgsEl.appendChild(wrap);
+  scrollBottom();
+}
+
+function removeOptions() {
+  const el = document.getElementById("options-wrap");
+  if (el) el.remove();
+}
+
+// ── BOT MESSAGE WITH DELAY ─────────────────────────────────────────
+function botSay(text, delay = 700) {
+  return new Promise(resolve => {
+    const t = showTyping();
+    setTimeout(() => {
+      removeTyping();
+      addBotBubble(text);
+      resolve();
+    }, delay);
+  });
+}
+
+// ── FLOW ──────────────────────────────────────────────────────────
+async function askQuestion(idx) {
+  const q = QUESTIONS[idx];
+  setProgress(idx);
+  await botSay(q.bot, idx === 0 ? 500 : 750);
+  showOptions(q.opts);
+}
+
+async function handleOption(opt) {
+  removeOptions();
+  const q = QUESTIONS[qIdx];
+  addUserBubble(opt.label);
+  answers[q.id] = opt.value;
+
+  if (q.id === "pr_confirm" && opt.value !== "yes") {
+    await botSay("SettleEasy currently supports permanent residents of Canada. We're expanding to other immigration statuses soon — check back shortly!", 900);
+    await botSay("In the meantime, settlement agencies like ACCES Employment and COSTI can help. Find local services near you at <a href='https://services.settlement.org/' target='_blank' rel='noopener noreferrer' style='color:var(--teal);text-decoration:underline;'>services.settlement.org</a>.", 1200);
+    conversationDone = true;
+    showRestartBtn();
+    return;
+  }
+
+  qIdx++;
+  if (qIdx < QUESTIONS.length) {
+    await askQuestion(qIdx);
+  } else {
+    await generateProfile();
+  }
+}
+
+// ── GENERATE PROFILE ──────────────────────────────────────────────
+async function generateProfile() {
+  setProgress(TOTAL_Q);
+  progWrap.style.display = "none";
+
+  await botSay("Thanks for sharing that with me. Let me check federal and Ontario programs against your profile now...", 800);
+
+  const t = showTyping();
+
+  const profile = Object.entries(answers)
+    .map(([k,v]) => `- ${k}: ${LABELS[k]?.[v] ?? v}`)
+    .join("\n");
+
+  const prompt = `You are SettleEasy, an AI assistant helping permanent residents in Ontario, Canada discover eligible government benefits.
+
+User profile:
+${profile}
+Province: Ontario | Status: Permanent Resident
+
+Generate a personalized benefit summary. Be warm and use plain language — no jargon.
+
+Use EXACTLY this format:
+
+**PROFILE**
+One sentence describing this person's situation.
+
+**BENEFITS**
+
+For each applicable benefit:
+### [Benefit Name] — [value e.g. "up to $7,997/year"]
+[2-3 sentences: what it is and why they likely qualify.]
+Steps:
+1. [First action]
+2. [Second action]
+3. [Third action — always end with the exact verified URL for this benefit from the list below]
+
+**ACTIONS**
+1. [Most urgent — colon then brief detail]
+2. [Second — colon then brief detail]
+3. [Third — colon then brief detail]
+4. [Fourth — colon then brief detail]
+
+**NOTE**
+One warm, honest sentence about a deadline, mistake to avoid, or key insight.
+
+Current 2025-26 benefit figures (use these exactly):
+- CCB: up to $7,997/yr per child under 6; $6,748/yr per child 6-17; reduction above $37,487 AFNI
+- Canada Groceries and Essentials Benefit (formerly GST/HST Credit): up to $533/yr single; $698/yr couple; +$179/child. One-time 50% top-up before June 2026. Increases 25% from July 2026.
+- OTB: up to $371/person OSTC + up to $1,283 OEPTC (ages 18-64); combined up to $2,100+ for families
+- CWB: up to $1,633/yr single (phase-out above $26,855, zero above $37,474); $2,813/yr family (phase-out above $30,639, zero above $49,393). Only recommend for income under $49,393.
+- CTC (Canada Training Credit): $250/yr accumulates in a notional account shown on your Notice of Assessment. Must be age 26-65, working income over $11,821, net income under $173,205. Claim up to 50% of eligible tuition or training fees against your available balance. Up to $1,000 may be available by 2025 for those who have been filing since the program launched in 2020. Claimed on Schedule 11 of the T1 tax return.
+- CDCP: 60-80% dental coverage, income under $90,000, no private dental. 2026-27 window opens June 2, 2026.
+- LINC (Language Instruction for Newcomers to Canada): free federally-funded English language training for all PRs, no waiting period, Canadian Language Benchmark (CLB) levels 1 through 8 covering all proficiency levels. Available in-person and online, full-time and part-time schedules. Childminding and transportation support available at many Ontario providers. To register: contact a local settlement agency, request a CLB language assessment at an authorized centre to determine your entry level, then enrol with a LINC provider near you.
+- EI: 55% of insurable earnings, 420-700+ insurable hours required
+
+VERIFIED OFFICIAL URLS — use these exactly in the Steps, do not modify or shorten them:
+- Canada Child Benefit: https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit.html
+- Canada Groceries and Essentials Benefit: https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit.html
+- Canadian Dental Care Plan: https://www.canada.ca/en/services/benefits/dental/dental-care-plan/apply.html
+- Canada Workers Benefit: https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-45300-canada-workers-benefit-cwb.html
+- Canada Training Credit: https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-training-credit.html
+- Employment Insurance: https://www.canada.ca/en/services/benefits/ei/ei-regular-benefit/apply.html
+- Ontario Trillium Benefit: https://www.canada.ca/en/revenue-agency/services/child-family-benefits/provincial-territorial-programs/province-ontario.html
+- CVITP free tax clinics: https://www.canada.ca/en/revenue-agency/services/tax/individuals/community-volunteer-income-tax-program/need-a-hand-complete-your-tax-return.html
+- CRA My Account: https://www.canada.ca/en/revenue-agency/services/e-services/cra-login-services.html
+- LINC settlement services (federal): https://www.canada.ca/en/immigration-refugees-citizenship/services/new-immigrants/new-life-canada.html
+- LINC programme info (Settlement.Org): https://settlement.org/ontario/education/english-as-a-second-language-esl/linc-program/
+- Find local LINC provider near you: https://services.settlement.org/
+- IRCC settlement service finder: https://ircc.canada.ca/english/newcomers/services/index.asp
+
+For the LINC benefit card steps, include: (1) Visit the LINC programme page for full details: https://settlement.org/ontario/education/english-as-a-second-language-esl/linc-program/ (2) Request a free CLB language assessment at an authorized centre near you — book through a local settlement agency, (3) Find a LINC provider near you: https://services.settlement.org/
+For the CTC benefit card steps, include: (1) Check your latest Notice of Assessment (NOA) from CRA for your Canada training credit limit balance, (2) Keep receipts for any eligible training, courses or professional certification fees paid this year, (3) Claim the credit on Schedule 11 of your T1 tax return — full details at: https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-training-credit.html
+
+Rules: Include CGEB for all users. Include CCB only if children. Include CWB only if income under $49,393. Include CDCP only if no private dental. Include LINC if under 3 years in Canada. Include CTC if employed. Include OTB for all Ontario PRs. If taxes not filed, add CVITP tax clinics as first priority. Always use the exact URLs above — never invent or shorten URLs.`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.find(b => b.type === "text")?.text ?? "";
+    removeTyping();
+    renderResults(text);
+  } catch(e) {
+    removeTyping();
+    addBotBubble("I had trouble connecting to generate your profile. Please check your internet connection and try restarting the conversation.");
+    showRestartBtn();
+  }
+}
+
+// ── LINKIFY — converts bare URLs in text to clickable anchor tags ──
+function linkify(text) {
+  // Match http/https URLs, stop at whitespace or common trailing punctuation
+  return text.replace(/(https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)])/g, function(url) {
+    // Create a short display label from the URL
+    let label = url
+      .replace(/^https?:\/\/(www\.)?/, '')  // strip protocol + www
+      .replace(/\/$/, '');                   // strip trailing slash
+    // Further shorten very long URLs to the domain + first path segment
+    const parts = label.split('/');
+    if (parts.length > 3) {
+      label = parts[0] + '/\u2026/' + parts[parts.length - 1];
+    }
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:var(--teal);text-decoration:underline;text-underline-offset:2px;word-break:break-all;">${label}</a>`;
+  });
+}
+
+// ── PARSE + RENDER ─────────────────────────────────────────────────
+function parseMD(text) {
+  const lines = text.split("\n");
+  let mode = "", profile = "", benefits = [], cur = null, actions = [], note = [];
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith("**PROFILE**"))   { mode="profile";   continue; }
+    if (line.startsWith("**BENEFITS**"))  { mode="benefits";  continue; }
+    if (line.startsWith("**ACTIONS**"))   { if(cur){benefits.push(cur);cur=null;} mode="actions"; continue; }
+    if (line.startsWith("**NOTE**"))      { mode="note";      continue; }
+    if (mode==="profile") { profile += line+" "; continue; }
+    if (mode==="benefits") {
+      if (line.startsWith("### ")) {
+        if(cur) benefits.push(cur);
+        const parts = line.slice(4).split(" — ");
+        cur = { name:parts[0]||"", value:parts[1]||"", desc:"", steps:[] };
+      } else if (cur) {
+        if (line.startsWith("Steps:")) {}
+        else if (/^\d+\./.test(line)) cur.steps.push(line.replace(/^\d+\.\s*/,""));
+        else cur.desc += (cur.desc?" ":"") + line.replace(/\*\*/g,"");
+      }
+      continue;
+    }
+    if (mode==="actions" && /^\d+\./.test(line)) { actions.push(line.replace(/^\d+\.\s*/,"")); continue; }
+    if (mode==="note") { note.push(line.replace(/\*\*/g,"")); }
+  }
+  if(cur) benefits.push(cur);
+  return { profile:profile.trim(), benefits, actions, note:note.join(" ") };
+}
+
+function renderResults(text) {
+  const parsed = parseMD(text);
+  const taxesFiled = answers.taxes === "yes";
+
+  // Profile sentence
+  if (parsed.profile) addBotBubble(parsed.profile);
+
+  // Results container
+  const wrap = document.createElement("div");
+  wrap.className = "results-wrap";
+  const msgDiv = document.createElement("div");
+  msgDiv.className = "msg bot";
+  msgDiv.style.alignItems = "flex-start";
+  msgDiv.innerHTML = avatarHTML();
+  msgDiv.appendChild(wrap);
+  msgsEl.appendChild(msgDiv);
+
+  // Tax warning
+  if (!taxesFiled) {
+    wrap.innerHTML += `
+      <div class="warn-card">
+        <div class="warn-title">File your taxes first</div>
+        Almost every benefit below requires a filed Canadian tax return to activate.
+        Free help is available through CVITP tax clinics —
+        <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/community-volunteer-income-tax-program/need-a-hand-complete-your-tax-return.html"
+           target="_blank" rel="noopener noreferrer" style="color:var(--amber);text-decoration:underline;">Find a free tax clinic near you</a>.
+      </div>`;
+  }
+
+  // Benefit cards
+  parsed.benefits.forEach(b => {
+    let stepsHTML = "";
+    if (b.steps.length > 0) {
+      stepsHTML = `<div class="benefit-steps">${b.steps.map((s,i) =>
+        `<div class="step-item"><div class="step-num">${i+1}</div><div>${linkify(s)}</div></div>`
+      ).join("")}</div>`;
+    }
+    wrap.innerHTML += `
+      <div class="benefit-card">
+        <div class="benefit-top">
+          <div class="benefit-name">${b.name}</div>
+          ${b.value ? `<div class="benefit-val">${b.value}</div>` : ""}
+        </div>
+        <div class="benefit-desc">${linkify(b.desc)}</div>
+        ${stepsHTML}
+      </div>`;
+  });
+
+  // Action plan
+  if (parsed.actions.length > 0) {
+    wrap.innerHTML += `
+      <div class="action-plan">
+        <div class="ap-title">Your action plan</div>
+        <div class="ap-sub">Complete these in the next two weeks</div>
+        ${parsed.actions.map((a,i) =>
+          `<div class="ap-item"><div class="ap-num">${i+1}</div><div>${linkify(a)}</div></div>`
+        ).join("")}
+      </div>`;
+  }
+
+  // Note
+  if (parsed.note) {
+    wrap.innerHTML += `
+      <div class="warn-card">
+        <div class="warn-title">One thing to know</div>
+        ${linkify(parsed.note)}
+      </div>`;
+  }
+
+  // Disclaimer
+  wrap.innerHTML += `
+    <div class="disclaimer">
+      SettleEasy provides general guidance only. Benefit amounts are estimates based on your stated income range.
+      Always verify your eligibility at the official government website or with a qualified settlement professional.
+      This is not a government service and does not determine your eligibility.
+    </div>`;
+
+  scrollBottom();
+
+  // Follow-up prompt
+  setTimeout(async () => {
+    await botSay("I've outlined your benefits and next steps above. Do you have any questions about any of these programs? Type below — I'm here to help.", 600);
+    enableInput("Ask a follow-up question...");
+    showRestartBtn();
+  }, 400);
+}
+
+// ── FOLLOW-UP CHAT ─────────────────────────────────────────────────
+function enableInput(placeholder) {
+  inputEl.placeholder = placeholder;
+  inputEl.disabled = false;
+  inputEnabled = true;
+  inputEl.focus();
+  inputEl.onkeydown = e => { if (e.key==="Enter") handleSend(); };
+  sendBtn.disabled = false;
+}
+
+async function handleSend() {
+  const val = inputEl.value.trim();
+  if (!val || !inputEnabled) return;
+  inputEl.value = "";
+  inputEl.disabled = true;
+  sendBtn.disabled = true;
+  inputEnabled = false;
+
+  addUserBubble(val);
+
+  const context = Object.entries(answers)
+    .map(([k,v]) => `${k}: ${LABELS[k]?.[v]??v}`)
+    .join(", ");
+
+  showTyping();
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 400,
+        messages: [{
+          role: "user",
+          content: `You are SettleEasy, a benefit guide for permanent residents in Ontario, Canada. The user profile: ${context}. They ask: "${val}". Answer helpfully in 2-4 sentences using plain language. Reference specific Canadian government benefits where relevant. Use current 2025-26 figures. When sharing a website link, only use these verified official URLs: CCB: https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit.html | CGEB (groceries benefit): https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit.html | CDCP dental: https://www.canada.ca/en/services/benefits/dental/dental-care-plan/apply.html | CWB: https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-45300-canada-workers-benefit-cwb.html | CTC: https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-training-credit.html | EI: https://www.canada.ca/en/services/benefits/ei/ei-regular-benefit/apply.html | OTB: https://www.canada.ca/en/revenue-agency/services/child-family-benefits/provincial-territorial-programs/province-ontario.html | CVITP tax clinics: https://www.canada.ca/en/revenue-agency/services/tax/individuals/community-volunteer-income-tax-program/need-a-hand-complete-your-tax-return.html | CRA My Account: https://www.canada.ca/en/revenue-agency/services/e-services/cra-login-services.html | LINC programme info: https://settlement.org/ontario/education/english-as-a-second-language-esl/linc-program/ | Find local services (Ontario): https://services.settlement.org/ | IRCC settlement finder: https://ircc.canada.ca/english/newcomers/services/index.asp`
+        }]
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.find(b=>b.type==="text")?.text
+      ?? "I'm not sure about that — I'd recommend checking canada.ca or contacting a local settlement agency for specific guidance.";
+    removeTyping();
+    addBotBubble(reply);
+  } catch(e) {
+    removeTyping();
+    addBotBubble("I had trouble connecting. Please try again or visit canada.ca for benefit information.");
+  }
+
+  enableInput("Ask a follow-up question...");
+  scrollBottom();
+}
+
+// ── RESTART ───────────────────────────────────────────────────────
+function showRestartBtn() {
+  const div = document.createElement("div");
+  div.style.marginLeft = "40px";
+  div.style.marginTop = "4px";
+  div.innerHTML = `<button class="restart-btn" onclick="restartChat()">Start a new conversation</button>`;
+  msgsEl.appendChild(div);
+  scrollBottom();
+}
+
+function restartChat() {
+  qIdx = 0;
+  answers = {};
+  inputEnabled = false;
+  conversationDone = false;
+  msgsEl.innerHTML = "";
+  inputEl.value = "";
+  inputEl.disabled = true;
+  inputEl.placeholder = "Choose an option above...";
+  inputEl.onkeydown = null;
+  sendBtn.disabled = true;
+  progWrap.style.display = "block";
+  askQuestion(0);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+askQuestion(0);
+</script>
+</body>
+</html>
